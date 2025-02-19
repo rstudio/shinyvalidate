@@ -10,6 +10,8 @@ An R6 class for adding realtime input validation to Shiny apps.
 Shiny server functions and Shiny module server functions. The Shiny app
 author can register zero, one, or multiple validation rules for each input
 field in their UI, using the \code{InputValidator$add_rule()} method.
+\code{InputValidator$remove_rules()} can be used to remove all rules pertaining
+to a given input field.
 
 Once an \code{InputValidator} object is created and populated with rules, it can
 be used in a few ways:
@@ -37,6 +39,7 @@ that are completely unrelated to each other; each form would have its own
 \item \href{#method-InputValidator-condition}{\code{InputValidator$condition()}}
 \item \href{#method-InputValidator-add_validator}{\code{InputValidator$add_validator()}}
 \item \href{#method-InputValidator-add_rule}{\code{InputValidator$add_rule()}}
+\item \href{#method-InputValidator-remove_rules}{\code{InputValidator$remove_rules()}}
 \item \href{#method-InputValidator-enable}{\code{InputValidator$enable()}}
 \item \href{#method-InputValidator-disable}{\code{InputValidator$disable()}}
 \item \href{#method-InputValidator-fields}{\code{InputValidator$fields()}}
@@ -182,6 +185,33 @@ using \code{.} as the variable name for the input value being validated.}
 
 \item{\code{...}}{Optional: Additional arguments to pass to the \code{rule} function
 whenever it is invoked.}
+
+\item{\code{session.}}{The session object to which the input belongs. (There's
+almost never a reason to change this from the default.)}
+}
+\if{html}{\out{</div>}}
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-InputValidator-remove_rules"></a>}}
+\if{latex}{\out{\hypertarget{method-InputValidator-remove_rules}{}}}
+\subsection{Method \code{remove_rules()}}{
+Remove all rules pertaining to a given inputId. (It's safe
+to call remove_rules() for inputIds for which no rules have been added.)
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{InputValidator$remove_rules(
+  inputId,
+  session. = shiny::getDefaultReactiveDomain()
+)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{inputId}}{A single-element character vector indicating the ID of the
+input that the rules apply to. (Note that this name should \emph{not} be
+qualified by a module namespace; e.g. pass \code{"x"} and not
+\code{session$ns("x")}.)}
 
 \item{\code{session.}}{The session object to which the input belongs. (There's
 almost never a reason to change this from the default.)}

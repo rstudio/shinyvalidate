@@ -31,6 +31,8 @@
 #'   Shiny server functions and Shiny module server functions. The Shiny app
 #'   author can register zero, one, or multiple validation rules for each input
 #'   field in their UI, using the `InputValidator$add_rule()` method.
+#'   `InputValidator$remove_rules()` can be used to remove all rules pertaining
+#'   to a given input field.
 #'
 #'   Once an `InputValidator` object is created and populated with rules, it can
 #'   be used in a few ways:
@@ -190,6 +192,29 @@ InputValidator <- R6::R6Class("InputValidator", cloneable = FALSE,
       }
       rule_info <- list(rule = applied_rule, label = label, session = session.)
       private$rules(c(shiny::isolate(private$rules()), stats::setNames(list(rule_info), inputId)))
+      invisible(self)
+    },
+    #' @description Remove all rules pertaining to a given inputId. (It's safe 
+    #' to call remove_rules() for inputIds for which no rules have been added.) 
+    #'
+    #' @param inputId A single-element character vector indicating the ID of the
+    #'   input that the rules apply to. (Note that this name should _not_ be
+    #'   qualified by a module namespace; e.g. pass `"x"` and not
+    #'   `session$ns("x")`.)
+    #' @param session. The session object to which the input belongs. (There's
+    #'   almost never a reason to change this from the default.)
+    remove_rules = function(inputId, session. = shiny::getDefaultReactiveDomain()) {
+      all_rules <- shiny::isolate(private$rules())
+      all_rules[names(all_rules) == inputId] <- NULL
+      # if the validator is enabled, disable then enable it again to update the 
+      # displayed validation feedback in the user interface
+      if (private$enabled) {
+        self$disable()
+        private$rules(all_rules)
+        self$enable()
+      } else {
+        private$rules(all_rules)
+      }
       invisible(self)
     },
     #' @description Begin displaying input validation feedback in the user

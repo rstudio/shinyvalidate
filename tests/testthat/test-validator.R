@@ -103,6 +103,68 @@ test_that("InputValidator add_rule() stops on first failing rule", {
   })
 })
 
+test_that("InputValidator remove_rules()", {
+  
+  session <- shiny::MockShinySession$new()
+  shiny::withReactiveDomain(session, {
+    iv <- InputValidator$new()
+    
+    iv$add_rule("inputA", shiny::need, message = "Input A is required")
+    iv$add_rule("inputB", function(value) {
+      if (is.null(value)) {
+        "Input B is required"
+      }
+    })
+    iv$add_rule("inputC", ~ if (is.null(.)) "Input C is required")
+    
+    shiny::isolate({
+      expect_false(iv$is_valid())
+      
+      expect_identical(iv$validate(), rlang::list2(
+        !!session$ns("inputA") := list(type = "error", message = "Input A is required", is_html = FALSE),
+        !!session$ns("inputB") := list(type = "error", message = "Input B is required", is_html = FALSE),
+        !!session$ns("inputC") := list(type = "error", message = "Input C is required", is_html = FALSE)
+      ))
+    })
+    
+    iv$remove_rules("inputC")
+    
+    shiny::isolate({
+      expect_false(iv$is_valid())
+      
+      expect_identical(iv$validate(), rlang::list2(
+        !!session$ns("inputA") := list(type = "error", message = "Input A is required", is_html = FALSE),
+        !!session$ns("inputB") := list(type = "error", message = "Input B is required", is_html = FALSE)
+      ))
+    })
+    
+    session$setInputs(
+      "inputB" = TRUE,
+    )
+    shiny::isolate({
+      expect_false(iv$is_valid())
+      expect_identical(iv$validate(), rlang::list2(
+        !!session$ns("inputA") := list(type = "error", message = "Input A is required", is_html = FALSE),
+        !!session$ns("inputB") := NULL
+      ))
+    })
+    
+    iv$remove_rules("inputC")
+    iv$remove_rules("inputB")
+    
+    session$setInputs(
+      "inputA" = TRUE,
+    )
+    
+    shiny::isolate({
+      expect_true(iv$is_valid())
+      expect_identical(iv$validate(), rlang::list2(
+        !!session$ns("inputA") := NULL
+      ))
+    })
+  })
+})
+
 test_that("Empty InputValidator works as expected", {
   session <- shiny::MockShinySession$new()
   shiny::withReactiveDomain(session, {

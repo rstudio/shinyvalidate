@@ -45,7 +45,7 @@ server <- function(input, output, session) {
 
   # Basic usage: `sv_url()` works well with its
   # defaults; a message will be displayed if the
-  # validation of `input$address` fails
+  # validation of `input$url` fails
   iv$add_rule("url", sv_url())
 
   # Finally, `enable()` the validation rules

@@ -632,6 +632,22 @@ test_that("the `sv_url()` rule function works properly", {
   expect_sv_fail(rule, !!!always_fail)
 })
 
+test_that("the `sv_url()` help example references `input$url`", {
+
+  rd_path <- system.file("man", "sv_url.Rd", package = "shinyvalidate")
+  rd <- if (nzchar(rd_path)) {
+    tools::parse_Rd(rd_path)
+  } else {
+    tools::Rd_db("shinyvalidate")[["sv_url.Rd"]]
+  }
+
+  examples <- Filter(function(x) identical(attr(x, "Rd_tag"), "\\examples"), rd)
+  examples_text <- paste(as.character(examples), collapse = "")
+
+  expect_true(grepl("input\\$url", examples_text))
+  expect_false(grepl("input\\$address", examples_text))
+})
+
 test_that("the `sv_required()` rule function works properly", {
 
   always_pass <- list(3, "a", data.frame(a = 1:3))
